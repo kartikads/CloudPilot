@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudPilot | Hybrid Cloud Portal</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            color: #1e293b;
+        }
+
+        header {
+            background: #10243e;
+            color: white;
+            padding: 22px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            font-size: 25px;
+        }
+
+        header span {
+            color: #55c2a5;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 65px 20px 35px;
+        }
+
+        .hero h1 {
+            font-size: 38px;
+            margin-bottom: 15px;
+        }
+
+        .hero p {
+            color: #64748b;
+            font-size: 17px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 20px auto 60px;
+            padding: 0 20px;
+        }
+
+        .section-title {
+            text-align: center;
+            margin: 25px 0;
+            font-size: 24px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.05);
+        }
+
+        .card h3 {
+            font-size: 23px;
+            margin-bottom: 15px;
+        }
+
+        .card p {
+            color: #64748b;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .card ul {
+            margin: 0 0 25px 20px;
+            color: #475569;
+            line-height: 2;
+        }
+
+        .card button {
+            width: 100%;
+            padding: 13px;
+            background: #167d68;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .card button:hover {
+            background: #105f50;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: #10243e;
+            color: #cbd5e1;
+        }
+
+        @media (max-width: 650px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .hero h1 {
+                font-size: 29px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h2>Cloud<span>Pilot</span></h2>
+        <p>Hybrid Cloud Deployment Portal</p>
+    </header>
+
+    <section class="hero">
+        <h1>Welcome to CloudPilot</h1>
+        <p>
+            Manage your cloud deployments through one platform.
+            Choose your deployment environment and configure
+            your infrastructure.
+        </p>
+    </section>
+
+    <main class="container">
+
+        <h2 class="section-title">Choose Your Deployment Environment</h2>
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>Public Cloud</h3>
+                <p>
+                    Deploy your application using a public cloud
+                    infrastructure managed by a cloud provider.
+                </p>
+
+                <ul>
+                    <li>AWS EC2 deployment</li>
+                    <li>Custom CI/CD pipeline</li>
+                    <li>Cloud firewall configuration</li>
+                    <li>Remote server management</li>
+                </ul>
+
+                <button onclick="window.location.href='/deploy/public'">
+    Select Public Cloud
+                </button>
+            </div>
+
+            <div class="card">
+                <h3>Private Cloud</h3>
+                <p>
+                    Deploy your application in a private
+                    environment using virtual machines.
+                </p>
+
+                <ul>
+                    <li>VirtualBox hypervisor</li>
+                    <li>Docker and Kubernetes</li>
+                    <li>Jenkins CI/CD pipeline</li>
+                    <li>Editable firewall rules</li>
+                </ul>
+
+                <button onclick="window.location.href='/deploy/private'">
+    Select Private Cloud
+                </button>
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer>
+        CloudPilot | Hybrid Cloud Deployment Management System
+    </footer>
+
+</body>
+</html>

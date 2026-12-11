@@ -1,0 +1,279 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firewall Management | CloudPilot</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f7fb;
+            color: #1e293b;
+        }
+
+        header {
+            background: #10243e;
+            color: white;
+            padding: 22px 8%;
+        }
+
+        header span {
+            color: #55c2a5;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 40px auto;
+            padding: 25px;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.05);
+        }
+
+        h1, h2 {
+            margin-top: 0;
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 7px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        button {
+            padding: 11px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            color: white;
+        }
+
+        .add-btn {
+            background: #167d68;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .delete-btn {
+            background: #dc4444;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #eef3f8;
+        }
+
+        .allow {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .deny {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .back {
+            color: #167d68;
+            text-decoration: none;
+        }
+
+        @media(max-width: 650px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .panel {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>Cloud<span>Pilot</span></h2>
+</header>
+
+<main class="container">
+
+    <h1>Firewall Management</h1>
+
+    <p>
+        Manage network access rules for your selected deployment.
+    </p>
+
+    <section class="panel">
+
+        <h2>Deployment Environment</h2>
+
+        <p><strong>{{ deployment_type }}</strong></p>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Add Firewall Rule</h2>
+
+        <form action="/firewall/add" method="POST">
+
+            <input type="hidden"
+                   name="deployment_type"
+                   value="{{ deployment_type }}">
+
+            <div class="form-grid">
+
+                <div>
+                    <label for="protocol">Protocol</label>
+
+                    <select name="protocol" id="protocol" required>
+                        <option value="TCP">TCP</option>
+                        <option value="UDP">UDP</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="port">Port Number</label>
+
+                    <input type="number"
+                           name="port"
+                           id="port"
+                           min="1"
+                           max="65535"
+                           placeholder="Example: 80"
+                           required>
+                </div>
+
+                <div>
+                    <label for="source">Source IP / CIDR</label>
+
+                    <input type="text"
+                           name="source"
+                           id="source"
+                           placeholder="Example: 192.168.1.0/24"
+                           required>
+                </div>
+
+                <div>
+                    <label for="action">Action</label>
+
+                    <select name="action" id="action" required>
+                        <option value="ALLOW">Allow</option>
+                        <option value="DENY">Deny</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <button type="submit" class="add-btn">
+                Add Firewall Rule
+            </button>
+
+        </form>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Existing Firewall Rules</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Protocol</th>
+                    <th>Port</th>
+                    <th>Source</th>
+                    <th>Action</th>
+                    <th>Manage</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for rule in rules %}
+
+                <tr>
+                    <td>{{ rule.protocol }}</td>
+                    <td>{{ rule.port }}</td>
+                    <td>{{ rule.source }}</td>
+
+                    <td class="{{ 'allow' if rule.action == 'ALLOW' else 'deny' }}">
+                        {{ rule.action }}
+                    </td>
+
+                    <td>
+                        <form action="/firewall/delete/{{ rule.id }}"
+                              method="POST">
+
+                            <input type="hidden"
+                                   name="deployment_type"
+                                   value="{{ deployment_type }}">
+
+                            <button type="submit" class="delete-btn">
+                                Delete
+                            </button>
+
+                        </form>
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="5">No firewall rules added yet.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </section>
+
+<br><br>
+
+<a href="/">← Back to Home</a>
+
+</main>
+
+</body>
+</html>
