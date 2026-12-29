@@ -58,7 +58,7 @@
             font-weight: bold;
         }
 
-        select {
+        input, select {
             width: 100%;
             padding: 12px;
             border: 1px solid #cbd5e1;
@@ -82,69 +82,131 @@
             background: #105f50;
         }
 
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
         a {
             display: inline-block;
             margin-top: 20px;
             color: #167d68;
             text-decoration: none;
         }
+
+        #result {
+            margin-top: 18px;
+            padding: 12px;
+            border-radius: 6px;
+            display: none;
+            overflow-wrap: anywhere;
+        }
+
+        .success {
+            display: block !important;
+            background: #e6f7ee;
+            color: #17633a;
+        }
+
+        .error {
+            display: block !important;
+            background: #fdecec;
+            color: #a12626;
+        }
     </style>
 </head>
 
 <body>
+<header>
+    <h2>Cloud<span>Pilot</span></h2>
+</header>
 
-    <header>
-        <h2>Cloud<span>Pilot</span></h2>
-    </header>
+<main class="container">
+    <h1>Deployment Configuration</h1>
+    <p>Configure your selected deployment environment.</p>
 
-    <main class="container">
+    <div class="detail">
+        <p><strong>Deployment Type:</strong> {{ deployment_type }}</p>
+        <p><strong>Selected Platform:</strong> {{ platform }}</p>
+    </div>
 
-        <h1>Deployment Configuration</h1>
+    <form id="deploymentForm" action="/save-configuration" method="POST">
+        <input type="hidden" name="deployment_type"
+               value="{{ deployment_type }}">
 
-        <p>Configure your selected deployment environment.</p>
+        <input type="hidden" name="platform"
+               value="{{ platform }}">
 
-        <div class="detail">
-            <p><strong>Deployment Type:</strong> {{ deployment_type }}</p>
-            <p><strong>Selected Platform:</strong> {{ platform }}</p>
-        </div>
+        <label for="git_url">GitHub Repository URL</label>
+        <input type="url" name="git_url" id="git_url"
+               placeholder="https://github.com/username/repository"
+               required>
 
-        <form action="/save-configuration" method="POST">
+        <label for="pipeline">Choose CI/CD Pipeline</label>
+        <select name="pipeline" id="pipeline" required>
+            <option value="">Select a pipeline</option>
+            <option value="Jenkins">Jenkins</option>
+        </select>
 
-            <input type="hidden" name="deployment_type"
-                   value="{{ deployment_type }}">
-
-            <input type="hidden" name="platform"
-                   value="{{ platform }}">
-
-            <label for="pipeline">Choose CI/CD Pipeline</label>
-
-            <select name="pipeline" id="pipeline" required>
-                <option value="">Select a pipeline</option>
-                <option value="Jenkins">Jenkins</option>
+        {% if deployment_type == "Private Cloud" %}
+            <label for="hypervisor">Choose Hypervisor</label>
+            <select name="hypervisor" id="hypervisor" required>
+                <option value="">Select hypervisor</option>
+                <option value="VirtualBox">VirtualBox</option>
             </select>
+        {% endif %}
 
-            {% if deployment_type == "Private Cloud" %}
-                <label for="hypervisor">Choose Hypervisor</label>
+        <button type="submit" id="submitButton">
+            Save Configuration & Deploy
+        </button>
+    </form>
 
-                <select name="hypervisor" id="hypervisor" required>
-                    <option value="">Select hypervisor</option>
-                    <option value="VirtualBox">VirtualBox</option>
-                </select>
-            {% endif %}
+    <div id="result" role="status"></div>
 
-            <button type="submit">Save Configuration</button>
+    <a href="/firewall?deployment_type={{ deployment_type }}">
+        Manage Firewall Rules
+    </a>
 
-        </form>
+    <br><br>
+    <a href="/">← Back to Home</a>
+</main>
 
-        <a href="/firewall?deployment_type={{ deployment_type }}">
-    Manage Firewall Rules
-</a>
+<script>
+    const form = document.getElementById("deploymentForm");
+    const result = document.getElementById("result");
+    const button = document.getElementById("submitButton");
 
-<br><br>
+    form.addEventListener("submit", async function(event) {
+        event.preventDefault();
 
-<a href="/">← Back to Home</a>
+        button.disabled = true;
+        button.textContent = "Sending to Jenkins...";
+        result.className = "";
+        result.style.display = "none";
 
-    </main>
+        try {
+            const response = await fetch(form.action, {
+                method: "POST",
+                body: new FormData(form)
+            });
 
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Deployment request failed.");
+            }
+
+            result.textContent = data.message;
+            result.className = "success";
+
+        } catch (error) {
+            result.textContent = error.message;
+            result.className = "error";
+        } finally {
+            button.disabled = false;
+            button.textContent = "Save Configuration & Deploy";
+        }
+    });
+</script>
 </body>
 </html>
